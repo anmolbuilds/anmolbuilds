@@ -20,7 +20,7 @@ import urllib.request
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 W = 800
@@ -166,8 +166,13 @@ def section(title, width, t):
 
 
 def ascii_art(img, cols, rows, invert):
-    g = ImageOps.autocontrast(ImageOps.grayscale(img), cutoff=1)
-    g = ImageOps.fit(g, (cols, rows), method=Image.LANCZOS)
+    # smooth busy backgrounds, then equalize so the face carries the contrast
+    g = ImageOps.grayscale(img)
+    g = ImageOps.fit(g, (cols * 4, rows * 4), method=Image.LANCZOS, centering=(0.5, 0.4))
+    g = g.filter(ImageFilter.MedianFilter(5))
+    g = ImageOps.equalize(g)
+    g = ImageEnhance.Contrast(g).enhance(1.3)
+    g = g.resize((cols, rows), Image.LANCZOS)
     px = g.load()
     n = len(RAMP) - 1
     lines = []
@@ -177,7 +182,8 @@ def ascii_art(img, cols, rows, invert):
             v = px[c, r] / 255.0
             if invert:
                 v = 1 - v
-            row.append(RAMP[int(round((v ** 1.15) * n))])
+            v = max(0.0, (v - 0.18) / 0.82)
+            row.append(RAMP[int(round((v ** 1.3) * n))])
         lines.append("".join(row))
     return lines
 
@@ -255,7 +261,7 @@ def card(img, cfg, user, t, suffix):
 
 def languages_panel(langs, t, w, h):
     total = sum(langs.values()) or 1
-    top = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
+    top = [(k, v) for k, v in sorted(langs.items(), key=lambda kv: -kv[1]) if v / total >= 0.01][:5]
     body = [f'<text x="24" y="32" font-family="{SANS}" font-size="11" font-weight="500" fill="{t["muted"]}" letter-spacing="2">[ TOP LANGUAGES ]</text>']
     if not top:
         body.append(f'<text x="24" y="70" font-family="{SANS}" font-size="12" fill="{t["muted"]}">No public code yet, first repos coming soon.</text>')
@@ -280,7 +286,9 @@ def languages_panel(langs, t, w, h):
 def build(cfg, stats, avatar, theme, today):
     t = THEMES[theme]
     user = cfg["username"]
-    top_langs = [n for n, _ in sorted(stats["langs"].items(), key=lambda kv: -kv[1])][:4] or ["Python"]
+    lang_total = sum(stats["langs"].values()) or 1
+    top_langs = [n for n, v in sorted(stats["langs"].items(), key=lambda kv: -kv[1])
+                 if v / lang_total >= 0.01][:4] or ["Python"]
     fills = {"uptime": uptime(stats["created"], today), "languages": ", ".join(top_langs)}
 
     width = 54
