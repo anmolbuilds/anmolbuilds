@@ -1,0 +1,24 @@
+{
+  "username": "anmolbuilds",
+  "name": "Anmol Raj",
+  "header_right": "[ M.Tech AI @ Thapar ]",
+  "about": [
+    ["Uptime", "{uptime}"],
+    ["Education", "M.Tech AI @ Thapar (TIET)"],
+    ["Previously", "Assoc. Consultant @ PwC AC"],
+    ["Open Source", "Contributing since Dec 2026"],
+    ["Languages", "{languages}"]
+  ],
+  "contact": [
+    ["LinkedIn", "linkedin.com/in/anmolbuilds"],
+    ["Twitter", "x.com/anmolbuilds"],
+    ["LeetCode", "leetcode.com/u/anmolbuilds"],
+    ["Codeforces", "codeforces.com/profile/anmolbuilds"],
+    ["GitHub", "github.com/anmolbuilds"]
+  ],
+  "card": {
+    "title": "OPEN SOURCE",
+    "role": "Contributor",
+    "since": "EST. DEC 2026"
+  }
+}
